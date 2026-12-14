@@ -1,0 +1,14 @@
+Selected model: /mnt/data/waam_slicer_mvp_revised/waam_slicer_mvp_completed/model/curved_cylinder_R15_H10.stl
+Model size: X=30.00 mm, Y=30.00 mm, Z=10.00 mm
+Mesh: 258 vertices, 512 faces, bodies=1, watertight=True, winding=True, degenerate=0
+[1/8] Mesh validation OK
+[2/8] Placement offset: dX=150.000, dY=150.000, dZ=0.000 mm
+[3/8] Generated 7 valid slice(s); partial-top layers=1
+[4/8] Toolpath generated: 4102 points | curve modes={'circle': 42}
+[5/8] Geometry + machine preflight OK | paths=42, points=4102, length=2011.87 mm, segment=0.3003..0.4986 mm
+[6/8] Motion analysis | min radius=0.255 mm, max a_c=173.99 mm/s^2, sharp turns=28
+      WARNING: Detected 28 toolpath turns >= 45.0°. These may cause local speed changes and WAAM over-deposition; verify Klipper motion and process parameters.
+[7/8] CSV: /mnt/data/waam_slicer_mvp_revised/waam_slicer_mvp_completed/output/toolpath.csv
+      Layer images: /mnt/data/waam_slicer_mvp_revised/waam_slicer_mvp_completed/output/layers
+[8/8] G-code: /mnt/data/waam_slicer_mvp_revised/waam_slicer_mvp_completed/output/toolpath.gcode
+Done. Dry-run the generated file with ARC/WIRE disabled before deposition tests.

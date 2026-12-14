@@ -1,0 +1,143 @@
+# WAAM SLICER v0.3 — robust multi-waypoint baseline
+# Units: mm; motion feed rates mm/min; wire feed mm/s.
+
+slicing:
+  # First deposition/slicing plane above mesh minimum Z.
+  z_min: 1.5
+  layer_height_H: 1.5
+  # ceil_partial adds a final partial layer when part height is not an exact
+  # multiple of H. Use legacy to reproduce the old floor behavior.
+  layer_count_mode: ceil_partial
+  # Avoid slicing exactly on the top mesh boundary.
+  surface_epsilon: 0.001
+
+mesh_validation:
+  require_watertight: true
+  require_winding_consistent: true
+  require_single_body: false
+  fail_on_degenerate_faces: true
+  degenerate_area_tolerance: 1.0e-12
+  require_closed_sections: true
+  # Only tiny endpoint gaps may be snapped closed. Large open contours fail.
+  section_closure_tolerance: 0.02
+
+toolpath:
+  bead_width_W: 4.0
+  offset_factor: 0.737
+  contour_direction: CW
+  min_polygon_area: 0.20
+  simplify_tolerance: 0.0
+  # Legacy alias. New curve.max_spacing below is authoritative.
+  waypoint_spacing: 0.5
+  min_segment_length: 0.01
+  collinear_tolerance: 0.000001
+  buffer_quad_segs: 8
+  max_offset_iterations: 10000
+  max_points_per_path: 200000
+
+# Curved paths are still exported as many G1 waypoints.
+# The slicer first attempts to reconstruct circular runs from the sliced STL;
+# otherwise it resamples the original polyline by arclength.
+curve:
+  enabled: true
+  mode: auto
+  max_spacing: 0.5
+  min_spacing: 0.10
+  chord_tolerance: 0.05
+  circle_fit_tolerance: 0.05
+  corner_angle_deg: 20.0
+  min_circle_points: 6
+
+# Avoid stacking ARC start/stop seams at the same XY on every layer.
+seam:
+  strategy: golden_angle       # fixed | rotate | golden_angle
+  base_angle_deg: 0.0
+  angle_per_layer_deg: 137.507764
+  angle_per_path_deg: 0.0
+
+# Keep offset generations in order, then minimize travel inside each generation.
+path_order:
+  strategy: offset_then_nearest
+  start_position_xy: null
+
+# Optional continuous spiral for a single family of concentric circular paths.
+# Disabled by default because it changes thermal/deposition behavior.
+continuous_spiral:
+  enabled: true
+  circle_fit_tolerance: 0.05
+  center_tolerance: 0.10
+
+# Experimental only. Disabled until validated with the actual WAAM bead/process.
+thin_wall:
+  enabled: false
+  width_threshold_factor: 0.5
+  min_aspect_ratio: 2.0
+  min_centerline_length: 2.0
+
+coordinate_system:
+  cad_origin: [0.0, 0.0, 0.0]
+  machine_origin: [0.0, 0.0, 0.0]
+
+# Automatically place the STL inside the usable machine XY region.
+placement:
+  enabled: true
+  mode: center                # manual | center | min_corner
+  margin_xy: 10.0
+  build_area:
+    x: [0.0, 300.0]
+    y: [0.0, 300.0]
+
+export:
+  csv_path: output/toolpath.csv
+  save_layer_images: true
+  image_dir: output/layers
+  show_waypoints: true
+  waypoint_marker_every: 10
+
+validation:
+  enabled: true
+  require_closed_paths: true
+  coordinate_tolerance: 0.000001
+  enforce_machine_limits: true
+  machine_limits:
+    x: [0.0, 300.0]
+    y: [0.0, 300.0]
+    z: [0.0, 300.0]
+  warn_segment_below_mm: 0.05
+
+motion:
+  enabled: true
+  max_centripetal_accel_mm_s2: 0.0
+  sharp_turn_warning_deg: 45.0
+
+gcode:
+  z_mode: fixed
+  enabled: true
+  output_path: output/toolpath.gcode
+  deposition_feedrate: 400.0
+  travel_feedrate: 2500.0
+  safe_z_clearance: 5.0
+  arc_start_command: "ARC_ON"
+  arc_stop_command: "ARC_OFF"
+  arc_start_dwell_ms: 500
+  arc_stop_dwell_ms: 300
+  sync_before_arc_off: true
+  emit_arc_off_at_start: true
+  program_end_command: ""
+
+wire_feed:
+  enabled: false
+  relative_extrusion: true
+  wire_feed_speed_mm_s: 20.0
+  e_precision: 5
+
+adaptive_control:
+  enabled: false
+  moonraker_url: "http://192.168.0.2:7125"
+  touch_macro: "LAYER_TOUCH"
+  touch_lift: 0.1
+  probe_speed: 0.5
+  request_timeout: 120
+  z_correction_offset: 0.0
+  checkpoint_path: output/build_state.json
+  layer_gcode_dir: output/adaptive_layers
